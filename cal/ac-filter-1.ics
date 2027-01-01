@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kadian-helper//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ac-filter@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270109T100000
+DTEND:20270109T103000
+RRULE:FREQ=WEEKLY;INTERVAL=2
+SUMMARY:🔧 洗冷氣濾網
+DESCRIPTION:冷氣：清洗冷氣濾網\n1. 關掉冷氣。\n2. 抓住面
+ 板兩邊往前拉，再往上抬，聽到「喀」一聲就會固定。\
+ n3. 取下濾網，用吸塵器吸掉灰塵。\n4. 很髒的話用中性
+ 清潔劑加水洗，沖乾淨。水溫不要超過 40℃。\n5. 放在
+ 陰涼處完全晾乾，再裝回去。\n6. 鈦觸媒、空清濾網：
+ 曬太陽 30 分鐘，用水沖，吸乾水分後陰乾，不要搓。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:洗冷氣濾網
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

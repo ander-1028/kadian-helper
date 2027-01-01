@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kadian-helper//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ac-battery@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270703T100000
+DTEND:20270703T103000
+RRULE:FREQ=MONTHLY;INTERVAL=12;BYDAY=1SA
+SUMMARY:🔧 換冷氣遙控器電池
+DESCRIPTION:冷氣：冷氣遙控器沒反應\n1. 螢幕上有鑰匙圖案
+ ：遙控器被鎖住了。在停止狀態，同時按「快速」和「
+ 室溫▼」解鎖。\n2. 換 2 顆新的 4 號電池，不要新舊混
+ 用。\n3. 還不行：拿掉電池 5 秒以上再裝回，或用細棒
+ 按「重置」。\n4. 對準冷氣，距離不要超過 7 公尺。附
+ 近的電子式日光燈可能會干擾。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:換冷氣遙控器電池
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR
