@@ -1,5 +1,5 @@
 // 整個 App 存在手機裡，沒網路也能用。V 由 build.js 依內容產生，內容一變手機就會換新版。
-const V = '96b8d9eefa', FILES = ['./', 'style.css', 'data.js', 'schedule.js', 'app.js', 'title.woff2', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
+const V = '18d1861b58', FILES = ['./', 'style.css', 'data.js', 'schedule.js', 'app.js', 'title.woff2', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

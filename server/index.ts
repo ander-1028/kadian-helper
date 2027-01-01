@@ -66,6 +66,13 @@ Deno.serve(async (req) => {
       if (row) await notify('有人要新增家電', row.name).catch((e) => console.error(e)); // 通知失敗不影響上傳
       return json({ ok: true });
     }
+    if (b.do === 'setpw') {
+      // bcrypt 只看前 72 個位元組
+      if (typeof b.next !== 'string' || b.next.length < 6 || new TextEncoder().encode(b.next).length > 72) return json({ error: 'input' }, 400);
+      const { error } = await db.rpc('set_password', { p: b.next });
+      if (error) throw error;
+      return json({ ok: true });
+    }
     if (b.do === 'key') return json({ key: (await vapid()).publicKey });
     if (b.do === 'subscribe') {
       const s = b.sub;

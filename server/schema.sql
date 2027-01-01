@@ -24,9 +24,11 @@ begin
   insert into fails default values;
   return 'bad';
 end $$;
-revoke all on function check_password(text) from public, anon, authenticated;
-grant execute on function check_password(text) to service_role;
+create function set_password(p text) returns void language sql set search_path = public, extensions as $$
+  insert into settings values ('password', crypt(p, gen_salt('bf'))) on conflict (key) do update set value = excluded.value;
+$$;
+revoke all on function check_password(text), set_password(text) from public, anon, authenticated;
+grant execute on function check_password(text), set_password(text) to service_role;
 insert into settings values ('admin', encode(extensions.gen_random_bytes(32), 'hex'));
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('manuals', 'manuals', false, 52428800, '{application/pdf}');
--- 設定家庭密碼（不要存進這個檔案）：
--- insert into settings values ('password', extensions.crypt('密碼', extensions.gen_salt('bf'))) on conflict (key) do update set value = excluded.value;
+-- 最後執行 select set_password('暫時密碼'); 再到 App 的「新增家電」頁改掉。真的密碼不要寫進這個檔案。
