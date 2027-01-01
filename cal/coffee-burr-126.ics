@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kadian-helper//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:coffee-burr-126@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20290602T100000
+DTEND:20290602T103000
+RRULE:FREQ=MONTHLY;INTERVAL=2;BYDAY=1SA
+SUMMARY:🔧 清咖啡機磨盤
+DESCRIPTION:咖啡機：清潔咖啡機磨盤\n1. 記下現在的研磨數
+ 字。\n2. 把豆槽逆時針轉到底，拿下來，倒出豆子，用
+ 刷子清豆槽。\n3. 裝回空的豆槽，按研磨鍵，直到沒有
+ 粉出來。\n4. 拔掉插頭，拿下豆槽。\n5. 拉起上磨盤的把
+ 手，逆時針轉開拿出來。\n6. 用刷子清磨盤和磨豆室。\n
+ 7. 只裝回空豆槽（先不裝上磨盤），插電開機，按研磨
+ 鍵把剩下的粉磨出來。\n8. 拔掉插頭，清出粉口。裝回
+ 上磨盤（要放平）和豆槽，轉回原本的數字。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:清咖啡機磨盤
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,134 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kadian-helper//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:wash-tub-31@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270807T100000
+DTEND:20270807T103000
+RRULE:FREQ=MONTHLY;INTERVAL=6;BYDAY=1SA
+SUMMARY:🔧 洗洗衣槽
+DESCRIPTION:洗衣機：洗衣槽清潔（槽洗淨）\n1. 槽裡不要放
+ 衣服，打開水龍頭，按「電源」。\n2. 按「行程」選「
+ 槽洗淨」。\n3. 把洗衣槽專用清潔劑直接倒進槽裡，蓋
+ 上蓋子。\n4. 按「啟動／暫停」，大約 10 小時。建議晚
+ 上做。\n5. 洗完把絲屑過濾盒清乾淨。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:洗洗衣槽
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:wash-silver-57@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20280205T100000
+DTEND:20280205T103000
+RRULE:FREQ=MONTHLY;INTERVAL=12;BYDAY=1SA
+SUMMARY:🔧 換洗衣機銀離子盒
+DESCRIPTION:洗衣機：更換洗衣機銀離子盒\n1. 銀離子燈不亮
+ 了，就是要換（大約 1 年）。\n2. 裝上新的銀離子盒。\n
+ 3. 關機狀態，同時按住「水量」和「電源」3 秒，聽到
+ 嗶兩聲就重設完成。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:換洗衣機銀離子盒
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:coffee-head-5@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270206T100000
+DTEND:20270206T103000
+RRULE:FREQ=WEEKLY;INTERVAL=1
+SUMMARY:🔧 清咖啡機沖煮頭
+DESCRIPTION:咖啡機：清潔咖啡機沖煮頭\n1. 不裝手把，按「
+ 單杯」讓水流過沖煮頭。\n2. 用刷子刷矽膠墊圈。\n3. 用
+ 濕布擦出水網。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:清咖啡機沖煮頭
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:coffee-outlet-6@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270213T100000
+DTEND:20270213T103000
+RRULE:FREQ=WEEKLY;INTERVAL=2
+SUMMARY:🔧 清咖啡機出粉口
+DESCRIPTION:咖啡機：清潔咖啡機出粉口\n1. 用刷子刷掉研磨
+ 座和出粉口的咖啡粉。\n2. 用濕布擦，再用乾布擦乾。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:清咖啡機出粉口
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:coffee-burr-13@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270403T100000
+DTEND:20270403T103000
+RRULE:FREQ=MONTHLY;INTERVAL=2;BYDAY=1SA
+SUMMARY:🔧 清咖啡機磨盤
+DESCRIPTION:咖啡機：清潔咖啡機磨盤\n1. 記下現在的研磨數
+ 字。\n2. 把豆槽逆時針轉到底，拿下來，倒出豆子，用
+ 刷子清豆槽。\n3. 裝回空的豆槽，按研磨鍵，直到沒有
+ 粉出來。\n4. 拔掉插頭，拿下豆槽。\n5. 拉起上磨盤的把
+ 手，逆時針轉開拿出來。\n6. 用刷子清磨盤和磨豆室。\n
+ 7. 只裝回空豆槽（先不裝上磨盤），插電開機，按研磨
+ 鍵把剩下的粉磨出來。\n8. 拔掉插頭，清出粉口。裝回
+ 上磨盤（要放平）和豆槽，轉回原本的數字。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:清咖啡機磨盤
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:coffee-wand-17@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270501T100000
+DTEND:20270501T103000
+RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1SA
+SUMMARY:🔧 泡咖啡機蒸氣管和濾杯
+DESCRIPTION:咖啡機：浸泡咖啡機蒸氣管和濾杯\n1. 奶泡杯裝
+ 溫水和除垢液，放入濾杯。\n2. 把蒸氣管泡進去，杯子
+ 放在滴水盤上，泡 8 小時。\n3. 倒掉，洗乾淨杯子，用
+ 濕布擦蒸氣管。\n4. 旋鈕轉到熱水，流 40 秒，轉回 OFF。
+ \n5. 裝回濾杯和手把，按「單杯」讓水沖過。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:泡咖啡機蒸氣管和濾杯
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:coffee-descale-31@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20270807T100000
+DTEND:20270807T103000
+RRULE:FREQ=MONTHLY;INTERVAL=6;BYDAY=1SA
+SUMMARY:🔧 咖啡機除垢
+DESCRIPTION:咖啡機：咖啡機除垢\n1. 調除垢液（選一種）：
+ 溫水 500 毫升加白醋 500 毫升；或溫水 1 公升加檸檬酸 50
+  克；或用咖啡機除垢劑。\n2. 倒進水箱，裝好。\n3. 沖
+ 煮頭和蒸氣管下面各放一個 1 公升的容器，開機。\n4. 
+ 同時按住「單杯」「雙杯」和「手動」三個濃縮咖啡鍵
+ ，直到嗶聲。\n5. 除垢燈閃爍後，1 分鐘內把旋鈕轉到「
+ 蒸氣」，等 2 分鐘。\n6. 嗶聲後轉到 OFF。\n7. 水箱洗乾
+ 淨，裝清水。倒掉容器裡的水，放回去。\n8. 5 分鐘內把
+ 旋鈕轉到「熱水」，等 2 分鐘。\n9. 嗶聲後轉到 OFF，除
+ 垢燈熄就完成。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:咖啡機除垢
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

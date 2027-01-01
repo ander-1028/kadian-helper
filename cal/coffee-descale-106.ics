@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kadian-helper//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:coffee-descale-106@kadian-helper
+DTSTAMP:20270101T000000Z
+DTSTART:20290113T100000
+DTEND:20290113T103000
+RRULE:FREQ=MONTHLY;INTERVAL=6;BYDAY=2SA
+SUMMARY:🔧 咖啡機除垢
+DESCRIPTION:咖啡機：咖啡機除垢\n1. 調除垢液（選一種）：
+ 溫水 500 毫升加白醋 500 毫升；或溫水 1 公升加檸檬酸 50
+  克；或用咖啡機除垢劑。\n2. 倒進水箱，裝好。\n3. 沖
+ 煮頭和蒸氣管下面各放一個 1 公升的容器，開機。\n4. 
+ 同時按住「單杯」「雙杯」和「手動」三個濃縮咖啡鍵
+ ，直到嗶聲。\n5. 除垢燈閃爍後，1 分鐘內把旋鈕轉到「
+ 蒸氣」，等 2 分鐘。\n6. 嗶聲後轉到 OFF。\n7. 水箱洗乾
+ 淨，裝清水。倒掉容器裡的水，放回去。\n8. 5 分鐘內把
+ 旋鈕轉到「熱水」，等 2 分鐘。\n9. 嗶聲後轉到 OFF，除
+ 垢燈熄就完成。
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:咖啡機除垢
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -8,7 +8,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dev = Object.fromEntries(DATA.D.map(d => [d.id, d])), ent = Object.fromEntries(DATA.E.map(e => [e.id, e]));
 /* ---------- 保養日期（只存在這支手機） ---------- */
-const DAY = 864e5, BASE = new Date(2027, 0, 2); // 星期六，和 build.js 一致
+const DAY = 864e5;
 let done = {};
 try { done = JSON.parse(localStorage.getItem('done')) || {}; } catch { /* 壞掉的資料當作沒有紀錄 */ }
 const save = () => { try { localStorage.setItem('done', JSON.stringify(done)); } catch { alert('這支手機現在不能儲存紀錄（可能開著無痕模式）。'); } };
@@ -16,28 +16,16 @@ const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.g
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = d => `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/'}${d.getMonth() + 1}/${d.getDate()}`;
-const every = t => [parseInt(t.every), t.every.slice(-1)];
 function dueDate(t) {
   const last = done[t.id] && done[t.id].last;
   if (!last) return null;
-  const d = parse(last), [n, u] = every(t);
-  if (u === 'w') return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * n);
-  const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
-  r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
-  return r;
+  return addEvery(parse(last), t);
 }
 const left = t => { const d = dueDate(t); return d ? Math.round((d - today()) / DAY) : null; };
-const firstSat = (y, m) => { const d = new Date(y, m, 1); d.setDate(1 + (6 - d.getDay() + 7) % 7); return d; };
-// 行事曆固定在星期六早上 10 點。挑出最接近到期日的那個檔案。
+// 沒有紀錄就從今天起算一個週期；已經過期就從明天開始
 function calendar(t) {
-  const [n, u] = every(t), now = today(), due = dueDate(t), from = due && due > now ? due : new Date(+now + DAY + 36e5 * 2);
-  if (u === 'w') {
-    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); d.setDate(d.getDate() + (6 - d.getDay()));
-    return { d, k: Math.round((d - BASE) / DAY / 7) % n, rule: `FREQ=WEEKLY;INTERVAL=${n}` };
-  }
-  let d = firstSat(from.getFullYear(), from.getMonth());
-  if (d <= now) d = firstSat(from.getFullYear(), from.getMonth() + 1);
-  return { d, k: ((d.getFullYear() - 2027) * 12 + d.getMonth()) % n, rule: `FREQ=MONTHLY;INTERVAL=${n};BYDAY=1SA` };
+  const now = today(), due = dueDate(t) || addEvery(now, t);
+  return slot(due > now ? due : addDays(now, 1), t);
 }
 function googleLink(t, c) {
   const p = iso(c.d).replace(/-/g, '');
@@ -60,15 +48,15 @@ function callBox(d) {
     || `<a class="call" href="${d.web}" target="_blank" rel="noopener">開啟${esc(d.brand)}官網找客服</a><p class="meta">說明書沒有寫客服電話。</p>`;
 }
 function taskBody(t, link) {
-  const last = done[t.id] && done[t.id].last, c = calendar(t), [k, u] = every(t), isToday = last === iso(today()), due = dueDate(t);
+  const last = done[t.id] && done[t.id].last, c = calendar(t), [k, u] = everyOf(t), isToday = last === iso(today()), due = dueDate(t);
   return `<div class="body"><p>${last ? `上次 ${fmt(parse(last))}，下次 ${fmt(due)}。` : '還沒有紀錄。做完按「今天做了」，就會算出下次的日期。'}</p>
     <p>每 ${k} ${UNIT[u]}做一次。${t.sug ? `這是建議，說明書${esc(t.src)}。` : `說明書寫：${esc(t.src)}。`}</p>
     <div class="row"><button class="btn ${isToday ? '' : 'main'}" data-done="${t.id}">${isToday ? '取消今天的紀錄' : '今天做了'}</button><a class="btn" href="cal/${t.id}-${c.k}.ics" target="_self">加到行事曆</a></div>
-    <p>行事曆會從 ${fmt(c.d)}（六）早上 10:00 開始提醒。<a href="${esc(googleLink(t, c))}" target="_blank" rel="noopener">改用 Google 日曆</a></p>${link ? `<p><a href="#/e/${t.e || t.id}">看步驟</a></p>` : ''}</div>`;
+    <p>行事曆第一次提醒是 ${fmt(c.d)}（六）早上 10:00。<a href="${esc(googleLink(t, c))}" target="_blank" rel="noopener">改用 Google 日曆</a></p>${link ? `<p><a href="#/e/${t.e || t.id}">看步驟</a></p>` : ''}</div>`;
 }
 function dueTag(t) {
   const n = left(t);
-  return n === null ? `<span class="due">每 ${every(t)[0]} ${UNIT[every(t)[1]]}</span>` : n < 0 ? `<span class="due over">過期 ${-n} 天</span>` : n === 0 ? '<span class="due over">今天</span>' : `<span class="due">還有 ${n} 天</span>`;
+  return n === null ? `<span class="due">每 ${everyOf(t)[0]} ${UNIT[everyOf(t)[1]]}</span>` : n < 0 ? `<span class="due over">過期 ${-n} 天</span>` : n === 0 ? '<span class="due over">今天</span>' : `<span class="due">還有 ${n} 天</span>`;
 }
 const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 function installTip() {
@@ -77,6 +65,7 @@ function installTip() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return `<div class="tip"><p>${ios ? '放到主畫面：用 Safari 打開，按「分享」，再選「加入主畫面」。' : '放到主畫面：打開瀏覽器選單，選「加到主畫面」。'}</p><button data-tip>知道了</button></div>`;
 }
+const allNo = () => Math.min(weekNo(saturday(today())), WEEKS - 1);
 const lateCount = () => DATA.T.filter(t => left(t) !== null && left(t) <= 0).length;
 const TAB = [['fix', '壞了'], ['clean', '清潔'], ['use', '怎麼用']];
 const WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.1"/></svg>';
@@ -112,8 +101,8 @@ const PAGES = {
     return `<header><div><div class="txt"><h1>保養</h1><p>紀錄存在這支手機裡</p></div></div></header><main id="main" tabindex="-1">
       ${late.length ? `<h2>到期了</h2>${late.map(item).join('')}` : ''}
       ${late.length ? '<h2>還沒到</h2>' : ''}${rest.map(item).join('')}
-      <div class="row"><a class="btn" href="cal/all.ics" target="_self">全部加到行事曆（${DATA.T.length} 項）</a></div>
-      <p class="meta">加到行事曆需要網路。提醒在星期六早上 10:00，加進去後可以自己改。</p></main>`;
+      <div class="row"><a class="btn" href="cal/all-${allNo()}.ics" target="_self">全部加到行事曆（${DATA.T.length} 項）</a></div>
+      <p class="meta">加到行事曆需要網路。每一項都從現在起算，過一個週期才第一次提醒，時間是星期六早上 10:00。</p></main>`;
   },
 };
 let moves = 0;
