@@ -2,6 +2,8 @@
 if ('serviceWorker' in navigator) {
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 主畫面的 App 從背景回來不會重新載入，所以每次回到畫面都檢查一次新版
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
 }
 if (!document.querySelector('#app')) location.reload(); // 從第一版升級
 const $ = s => document.querySelector(s);
@@ -67,12 +69,28 @@ function installTip() {
 }
 const allNo = () => Math.min(weekNo(saturday(today())), WEEKS - 1);
 const lateCount = () => DATA.T.filter(t => left(t) !== null && left(t) <= 0).length;
+const updateBox = '<div class="update"><button class="btn" data-update>檢查更新</button><p role="status"></p></div>';
+async function checkUpdate(btn) {
+  const say = s => { btn.nextElementSibling.textContent = s; };
+  btn.disabled = true; say('檢查中…');
+  try {
+    const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (!r) return location.reload();
+    await fetch('sw.js', { cache: 'no-store' }); // 沒網路時在這裡就會出錯，不會誤報「最新版」
+    await r.update();
+    const w = r.installing || r.waiting;
+    // 有新版：裝好後 controllerchange 會自動重新載入
+    if (w) { say('正在換成新版…'); w.addEventListener('statechange', () => { if (w.state === 'redundant') { say('更新失敗，請再試一次。'); btn.disabled = false; } }); return; }
+    say(`已經是最新版（${((await caches.keys())[0] || '').slice(0, 4)}）`);
+  } catch { say('連不上網路，等一下再試。'); }
+  btn.disabled = false;
+}
 const TAB = [['fix', '壞了'], ['clean', '清潔'], ['use', '怎麼用']];
 const WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.1"/></svg>';
 const PAGES = {
   '': () => {
     const n = lateCount();
-    return `<main id="main" tabindex="-1"><h1>哪一台有問題？</h1>${n ? `<a class="late" href="#/care">有 ${n} 項保養到期了</a>` : ''}${scene()}${installTip()}</main>`;
+    return `<main id="main" tabindex="-1"><h1>哪一台有問題？</h1>${n ? `<a class="late" href="#/care">有 ${n} 項保養到期了</a>` : ''}${scene()}${installTip()}${updateBox}</main>`;
   },
   d: (id, tab = 'fix') => {
     const d = dev[id]; if (!d) return PAGES['']();
@@ -123,6 +141,7 @@ document.addEventListener('click', e => {
   // 切換分類不算一頁，按「返回」才會直接回到家電
   if ('swap' in b.dataset) { e.preventDefault(); history.replaceState(null, '', b.getAttribute('href')); route(); }
   if ('back' in b.dataset) { if (moves) { moves -= 2; history.back(); } else location.hash = '#/'; }
+  if ('update' in b.dataset) checkUpdate(b);
   if ('tip' in b.dataset) { try { localStorage.setItem('noTip', 1); } catch { /* 無痕模式 */ } b.parentNode.remove(); }
   if (b.dataset.done) {
     const id = b.dataset.done, now = iso(today()), cur = done[id];
