@@ -42,6 +42,19 @@ symbol .r{stroke:var(--hot)}
 .tip button{border:0;background:none;text-decoration:underline;padding:.2rem .4rem;min-height:2.4rem;margin-top:-.4rem;white-space:nowrap}
 .late{display:block;background:var(--ink);color:#fff;text-decoration:none;padding:.6rem 1rem;border-radius:.5rem;margin-top:.8rem}
 
+/* 還沒整理好的家電：先用字框 */
+#waiting{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.7rem;margin-top:1.2rem}
+#waiting:empty{display:none}
+.wait{border:3px dashed var(--ink);border-radius:.5rem;padding:.8rem .6rem;text-align:center;line-height:1.35}
+.wait b,.wait span{display:block}
+.wait span{font-size:.85rem}
+.add{margin-top:1.2rem}
+form{display:grid;gap:1rem;margin-top:1rem}
+label{display:grid;gap:.3rem;font-weight:600}
+input{font:inherit;color:inherit;width:100%;min-height:3rem;padding:.6rem .8rem;border:2.5px solid var(--ink);border-radius:.5rem;background:#fff}
+form p{margin:0}
+.btn:disabled{opacity:.55}
+
 .update{display:flex;align-items:center;gap:.8rem;margin-top:1.2rem;font-size:.85rem}
 .update .btn{min-height:2.6rem;background:none}
 .update p{margin:0}

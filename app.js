@@ -85,12 +85,63 @@ async function checkUpdate(btn) {
   } catch { say('連不上網路，等一下再試。'); }
   btn.disabled = false;
 }
+/* ---------- 新增家電（雲端部分在 server/） ---------- */
+const CLOUD = 'https://socmagaawlkkgnalfiaz.supabase.co/functions/v1/appliance';
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* 無痕模式 */ } return null; };
+const SAY = { password: '密碼不對，請再試一次。', wait: '密碼錯太多次了，請一小時後再試。', unset: '家庭密碼還沒設定好。', file: '檔案沒有傳成功，請再試一次。', input: '資料有缺，請檢查一下。' };
+const GONE = '連不上，請確認有網路再試一次。';
+async function cloud(body) {
+  let r;
+  try { r = await fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error(GONE); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  if (j.error === 'password') store('pw', null);
+  throw new Error(SAY[j.error] || '雲端出了問題，請等一下再試。');
+}
+let waiting = [];
+try { waiting = JSON.parse(store('waiting')) || []; } catch { /* 壞掉就重抓 */ }
+const waitingBoxes = () => waiting.map(w => `<div class="wait"><b>${esc(w.name)}</b><span>新增中…</span></div>`).join('');
+function loadWaiting() {
+  return cloud({ do: 'list' }).then(l => {
+    waiting = l; store('waiting', JSON.stringify(l));
+    if ($('#waiting')) $('#waiting').innerHTML = waitingBoxes();
+  }).catch(() => {}); // 沒網路就先顯示上次的
+}
+const pwField = () => store('pw') ? '' : '<label>家庭密碼<input name="pw" type="password" autocomplete="current-password" required></label>';
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function sendManual(form, say) {
+  const file = form.pdf.files[0], name = form.product.value.trim(), pw = form.pw ? form.pw.value : store('pw');
+  if (!name) throw new Error('請填產品名稱。');
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('手冊要是 PDF 檔。');
+  if (file.size > 50 * 1024 * 1024) throw new Error('檔案太大，上限是 50 MB。');
+  say('上傳中，請不要關掉…');
+  const { id, url } = await cloud({ do: 'start', pw, name });
+  store('pw', pw);
+  let r;
+  try { r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: file }); } catch { throw new Error(GONE); }
+  if (!r.ok) throw new Error(SAY.file);
+  await cloud({ do: 'finish', pw, id });
+  await loadWaiting();
+  location.hash = '#/';
+}
+async function allowPush(form, say) {
+  const pw = form.pw ? form.pw.value : store('pw');
+  // iPhone 規定按下去就要馬上問，所以先問再連線
+  if (await Notification.requestPermission() !== 'granted') throw new Error('通知沒有打開。請到 iPhone「設定」的「通知」，找到「家電幫手」打開。');
+  say('設定中…');
+  const { key } = await cloud({ do: 'key', pw });
+  store('pw', pw);
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  await cloud({ do: 'subscribe', pw, sub: sub.toJSON() });
+  say('好了。有人新增家電時，這支手機會收到通知。');
+}
 const TAB = [['fix', '壞了'], ['clean', '清潔'], ['use', '怎麼用']];
 const WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.1"/></svg>';
 const PAGES = {
   '': () => {
     const n = lateCount();
-    return `<main id="main" tabindex="-1"><h1>哪一台有問題？</h1>${n ? `<a class="late" href="#/care">有 ${n} 項保養到期了</a>` : ''}${scene()}${installTip()}${updateBox}</main>`;
+    return `<main id="main" tabindex="-1"><h1>哪一台有問題？</h1>${n ? `<a class="late" href="#/care">有 ${n} 項保養到期了</a>` : ''}${scene()}<div id="waiting">${waitingBoxes()}</div><a class="btn add" href="#/add">新增家電</a>${installTip()}${updateBox}</main>`;
   },
   d: (id, tab = 'fix') => {
     const d = dev[id]; if (!d) return PAGES['']();
@@ -112,6 +163,12 @@ const PAGES = {
       ${e.call ? `<h2>還是不行</h2>${callBox(d)}` : ''}
       <p class="meta" lang="en">${esc(e.en)}</p><p class="meta">出自${esc(d.brand)}${e.m === 'app' ? '「雲端智慧控」App' : ` ${esc(d.model)} `}說明書第 ${esc(e.p)} 頁</p></main>`;
   },
+  add: () => `<header><div><div class="txt"><button class="back" data-back>返回</button><h1>新增家電</h1></div></div></header><main id="main" tabindex="-1">
+      <form data-form="add"><label>產品名稱<input name="product" maxlength="30" placeholder="例如：客廳除濕機" required></label>
+      <label>說明書 PDF<input name="pdf" type="file" accept="application/pdf,.pdf" required></label>${pwField()}
+      <button class="btn main">上傳</button><p role="status"></p></form>
+      <p class="meta">名稱會馬上出現在首頁，內容要等整理好才有。說明書不會公開。</p>
+      <h2>收通知</h2>${canPush() ? `<p>有人新增家電時，通知這支手機。</p><form data-form="push">${pwField()}<button class="btn">允許通知</button><p role="status"></p></form>` : '<p>要先把家電幫手加入主畫面，再從主畫面打開，才能收通知。</p>'}</main>`,
   care: () => {
     const late = DATA.T.filter(t => left(t) !== null && left(t) <= 0).sort((a, b) => left(a) - left(b)), days = t => parseInt(t.every) * (t.every.endsWith('w') ? 7 : 30),
       rest = DATA.T.filter(t => !late.includes(t)).sort((a, b) => days(a) - days(b));
@@ -134,6 +191,7 @@ function route(keep) {
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#badge').hidden = !n; $('#badge').textContent = n;
   scrollTo(0, keep ? y : 0);
+  if (!page) loadWaiting();
 }
 addEventListener('hashchange', () => { moves++; route(); $('#main').focus({ preventScroll: true }); });
 document.addEventListener('click', e => {
@@ -150,5 +208,16 @@ document.addEventListener('click', e => {
     save(); route(true);
     const again = document.querySelector(`[data-done="${id}"]`); again.focus({ preventScroll: true }); again.scrollIntoView({ block: 'nearest' });
   }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button'), say = s => { f.querySelector('[role=status]').textContent = s; };
+  btn.disabled = true;
+  try { await (f.dataset.form === 'add' ? sendManual : allowPush)(f, say); } catch (x) {
+    say(x.message);
+    // 記住的密碼失效了：補回密碼欄，不清掉已經填好的東西
+    if (!f.pw && !store('pw')) btn.insertAdjacentHTML('beforebegin', pwField());
+  }
+  btn.disabled = false;
 });
 route();
