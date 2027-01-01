@@ -1,4 +1,4 @@
-// 產生 cal/*.ics。改了 data.js 的保養項目 (T) 之後執行：node build.js
+// 產生 cal/*.ics 和 sw.js 的版本。每次改完任何檔案、上傳之前都要執行：node build.js
 const fs = require('fs'), D = require('./data.js');
 const dev = Object.fromEntries(D.D.map(d => [d.id, d.zh])), ent = Object.fromEntries(D.E.map(e => [e.id, e]));
 const p2 = n => String(n).padStart(2, '0');
@@ -21,3 +21,6 @@ for (const t of D.T) for (let k = 0; k < parseInt(t.every); k++) fs.writeFileSyn
 // 全部：把起始月份錯開，不要同一天全部一起提醒
 fs.writeFileSync('cal/all.ics', wrap(D.T.flatMap((t, i) => event(t, i % parseInt(t.every)))));
 console.log(fs.readdirSync('cal').length, 'calendar files');
+const sw = fs.readFileSync('sw.js', 'utf8'), h = require('crypto').createHash('sha1');
+for (const f of sw.match(/FILES = \[(.*?)\]/)[1].match(/[^', ]+/g)) h.update(fs.readFileSync(f === './' ? 'index.html' : f));
+fs.writeFileSync('sw.js', sw.replace(/const V = '.*?'/, `const V = '${h.digest('hex').slice(0, 10)}'`));

@@ -1,3 +1,9 @@
+// 新版裝好時重新載入，避免新舊檔案混在一起
+if ('serviceWorker' in navigator) {
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (!document.querySelector('#app')) location.reload(); // 從第一版升級
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dev = Object.fromEntries(DATA.D.map(d => [d.id, d])), ent = Object.fromEntries(DATA.E.map(e => [e.id, e]));
@@ -138,4 +144,3 @@ document.addEventListener('click', e => {
   }
 });
 route();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

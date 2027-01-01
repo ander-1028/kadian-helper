@@ -13,4 +13,6 @@ if (fs.existsSync('cal')) {
     for (const l of s.split('\r\n')) assert(Buffer.byteLength(l) <= 75 && !l.includes('\n'), f + ' line too long');
   }
 }
+const v = fs.readFileSync('sw.js', 'utf8'); require('child_process').execFileSync('node', ['build.js']);
+assert.equal(v, fs.readFileSync('sw.js', 'utf8'), '先執行 node build.js 再上傳');
 console.log('ok', D.E.length, 'topics');
