@@ -95,7 +95,7 @@ async function cloud(body) {
   try { r = await fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error(GONE); }
   const j = await r.json().catch(() => ({}));
   if (r.ok) return j;
-  if (j.error === 'password') store('pw', null);
+  if (j.error === 'password' && body.pw === store('pw')) store('pw', null);
   throw new Error(SAY[j.error] || '雲端出了問題，請等一下再試。');
 }
 let waiting = [];
@@ -107,7 +107,7 @@ function loadWaiting() {
     if ($('#waiting')) $('#waiting').innerHTML = waitingBoxes();
   }).catch(() => {}); // 沒網路就先顯示上次的
 }
-const pwField = (name = '家庭密碼') => store('pw') ? '' : `<label>${name}<input name="pw" type="password" autocomplete="current-password" required></label>`;
+const pwField = () => store('pw') ? '' : `<label>家庭密碼<input name="pw" type="password" autocomplete="current-password" required></label>`;
 const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 async function sendManual(form, say) {
   const file = form.pdf.files[0], name = form.product.value.trim(), pw = form.pw ? form.pw.value : store('pw');
@@ -125,12 +125,11 @@ async function sendManual(form, say) {
   location.hash = '#/';
 }
 async function changePw(form, say) {
-  const pw = form.pw ? form.pw.value : store('pw'), next = form.next.value;
+  const pw = form.pw.value, next = form.next.value;
   if (next !== form.again.value) throw new Error('兩次新密碼不一樣。');
   await cloud({ do: 'setpw', pw, next });
   store('pw', next);
-  form.next.value = form.again.value = '';
-  if (form.pw) form.pw.closest('label').remove();
+  form.reset();
   say('改好了。請把新密碼告訴家人。');
 }
 async function allowPush(form, say) {
@@ -178,7 +177,7 @@ const PAGES = {
       <button class="btn main">上傳</button><p role="status"></p></form>
       <p class="meta">名稱會馬上出現在首頁，內容要等整理好才有。說明書不會公開。</p>
       <h2>收通知</h2>${canPush() ? `<p>有人新增家電時，通知這支手機。</p><form data-form="push">${pwField()}<button class="btn">允許通知</button><p role="status"></p></form>` : '<p>要先把家電幫手加入主畫面，再從主畫面打開，才能收通知。</p>'}
-      <h2>改家庭密碼</h2><form data-form="setpw">${pwField('現在的家庭密碼')}<label>新密碼（至少 6 個字）<input name="next" type="password" autocomplete="new-password" minlength="6" maxlength="24" required></label>
+      <h2>改家庭密碼</h2><form data-form="setpw"><label>舊密碼<input name="pw" type="password" autocomplete="current-password" required></label><label>新密碼（至少 6 個字）<input name="next" type="password" autocomplete="new-password" minlength="6" maxlength="24" required></label>
       <label>再打一次新密碼<input name="again" type="password" autocomplete="new-password" required></label><button class="btn">改密碼</button><p role="status"></p></form></main>`,
   care: () => {
     const late = DATA.T.filter(t => left(t) !== null && left(t) <= 0).sort((a, b) => left(a) - left(b)), days = t => parseInt(t.every) * (t.every.endsWith('w') ? 7 : 30),
